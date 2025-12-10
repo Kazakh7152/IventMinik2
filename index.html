@@ -1,0 +1,303 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SECURE VAULT INTERFACE</title>
+    <style>
+        :root {
+            --bg-color: #1a1a1a;
+            --panel-bg: #2b2b2b;
+            --accent-color: #00ffcc; /* Cyan hacker color */
+            --text-color: #e0e0e0;
+            --error-color: #ff3333;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            user-select: none;
+        }
+
+        .main-interface {
+            width: 100%;
+            max-width: 500px;
+            background: var(--panel-bg);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 30px rgba(0, 255, 204, 0.2);
+            border: 1px solid #444;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        h2 {
+            text-align: center;
+            margin: 0;
+            color: var(--accent-color);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 1.2rem;
+        }
+
+        /* Hacking Progress Bar */
+        .hack-scale-container {
+            width: 100%;
+            background: #000;
+            height: 25px;
+            border: 1px solid #555;
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .hack-scale-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent-color), #fff);
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px var(--accent-color);
+        }
+
+        .scale-text {
+            position: absolute;
+            width: 100%;
+            text-align: center;
+            top: 2px;
+            font-size: 0.8rem;
+            color: #000;
+            font-weight: bold;
+            mix-blend-mode: screen;
+        }
+
+        /* Input Display Panel */
+        .sequence-display {
+            background: #000;
+            min-height: 50px;
+            border: 1px solid #555;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            padding: 5px;
+            gap: 5px;
+            overflow-x: auto;
+        }
+
+        .color-dot {
+            width: 20px;
+            height: 20px;
+            border-radius: 3px;
+            flex-shrink: 0;
+            border: 1px solid #fff;
+        }
+
+        /* 18-Block Grid */
+        .color-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr); /* 6 columns x 3 rows = 18 */
+            gap: 8px;
+        }
+
+        .color-btn {
+            aspect-ratio: 1;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: transform 0.1s, filter 0.1s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+        }
+
+        .color-btn:active {
+            transform: scale(0.9);
+        }
+
+        .color-btn:hover {
+            filter: brightness(1.2);
+            z-index: 1;
+        }
+
+        /* Colors */
+        .btn-white { background: #ffffff; }
+        .btn-blue { background: #0044ff; }
+        .btn-yellow { background: #ffcc00; }
+        .btn-red { background: #ff0000; }
+        .btn-green { background: #00cc00; }
+        .btn-purple { background: #9900cc; }
+
+        /* Message Area */
+        .message-area {
+            text-align: center;
+            min-height: 40px;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .success-msg {
+            color: var(--accent-color);
+            border: 1px solid var(--accent-color);
+            padding: 10px;
+            background: rgba(0, 255, 204, 0.1);
+            animation: pulse 1s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { box-shadow: 0 0 5px var(--accent-color); }
+            to { box-shadow: 0 0 20px var(--accent-color); }
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="main-interface">
+    <h2>Панель Дешифровки</h2>
+
+    <!-- Hacking Scale -->
+    <div class="hack-scale-container">
+        <div class="hack-scale-fill" id="progress-bar"></div>
+        <div class="scale-text">STATUS: <span id="status-text">IDLE</span></div>
+    </div>
+
+    <!-- Sequence Input Display -->
+    <div class="sequence-display" id="input-display">
+        <!-- Dots appear here -->
+        <span style="color: #555; font-size: 0.8rem; margin-left: 10px;">Ввод данных...</span>
+    </div>
+
+    <!-- 18 Color Blocks -->
+    <div class="color-grid">
+        <!-- Row 1 -->
+        <button class="color-btn btn-red" onclick="addColor('red')"></button>
+        <button class="color-btn btn-blue" onclick="addColor('blue')"></button>
+        <button class="color-btn btn-green" onclick="addColor('green')"></button>
+        <button class="color-btn btn-white" onclick="addColor('white')"></button>
+        <button class="color-btn btn-yellow" onclick="addColor('yellow')"></button>
+        <button class="color-btn btn-purple" onclick="addColor('purple')"></button>
+        
+        <!-- Row 2 -->
+        <button class="color-btn btn-white" onclick="addColor('white')"></button>
+        <button class="color-btn btn-yellow" onclick="addColor('yellow')"></button>
+        <button class="color-btn btn-red" onclick="addColor('red')"></button>
+        <button class="color-btn btn-blue" onclick="addColor('blue')"></button>
+        <button class="color-btn btn-purple" onclick="addColor('purple')"></button>
+        <button class="color-btn btn-green" onclick="addColor('green')"></button>
+
+        <!-- Row 3 -->
+        <button class="color-btn btn-blue" onclick="addColor('blue')"></button>
+        <button class="color-btn btn-green" onclick="addColor('green')"></button>
+        <button class="color-btn btn-yellow" onclick="addColor('yellow')"></button>
+        <button class="color-btn btn-white" onclick="addColor('white')"></button>
+        <button class="color-btn btn-red" onclick="addColor('red')"></button>
+        <button class="color-btn btn-purple" onclick="addColor('purple')"></button>
+    </div>
+
+    <!-- Result Message -->
+    <div class="message-area" id="result-message"></div>
+</div>
+
+<script>
+    // Target Sequence: Белый Синий Желтый Желтый Синий Красный
+    const targetSequence = ['white', 'blue', 'yellow', 'yellow', 'blue', 'red'];
+    let currentSequence = [];
+
+    const display = document.getElementById('input-display');
+    const progressBar = document.getElementById('progress-bar');
+    const statusText = document.getElementById('status-text');
+    const resultMsg = document.getElementById('result-message');
+
+    function addColor(color) {
+        // If already won, don't allow more input
+        if (resultMsg.innerHTML !== "") return;
+
+        // Add to logic array
+        currentSequence.push(color);
+
+        // Update UI (Visual dots)
+        updateDisplay();
+        updateProgress();
+
+        // Check sequence
+        checkSequence();
+    }
+
+    function updateDisplay() {
+        display.innerHTML = ''; // Clear current
+        currentSequence.forEach(col => {
+            const dot = document.createElement('div');
+            dot.className = 'color-dot';
+            
+            // Map internal color names to CSS colors for the dots
+            let cssColor = '#333';
+            if(col === 'white') cssColor = '#fff';
+            if(col === 'blue') cssColor = '#0044ff';
+            if(col === 'yellow') cssColor = '#ffcc00';
+            if(col === 'red') cssColor = '#ff0000';
+            if(col === 'green') cssColor = '#00cc00';
+            if(col === 'purple') cssColor = '#9900cc';
+            
+            dot.style.backgroundColor = cssColor;
+            display.appendChild(dot);
+        });
+    }
+
+    function updateProgress() {
+        // Visual effect: fill bar based on length relative to target
+        // But add some "noise" to make it look like hacking
+        let percentage = (currentSequence.length / targetSequence.length) * 100;
+        if (percentage > 100) percentage = 100;
+        
+        progressBar.style.width = percentage + '%';
+        statusText.innerText = `DECRYPTING... ${Math.floor(percentage)}%`;
+    }
+
+    function checkSequence() {
+        // Check if the current input matches the target prefix so far
+        for (let i = 0; i < currentSequence.length; i++) {
+            if (currentSequence[i] !== targetSequence[i]) {
+                // Wrong color entered
+                failSequence();
+                return;
+            }
+        }
+
+        // If length matches and we haven't returned yet, it's a WIN
+        if (currentSequence.length === targetSequence.length) {
+            winSequence();
+        }
+    }
+
+    function failSequence() {
+        statusText.innerText = "ERROR";
+        statusText.style.color = "red";
+        progressBar.style.backgroundColor = "red";
+        
+        // Shake effect or just reset after short delay
+        setTimeout(() => {
+            currentSequence = [];
+            updateDisplay();
+            progressBar.style.width = '0%';
+            progressBar.style.backgroundColor = ""; // reset gradient
+            statusText.innerText = "IDLE";
+            statusText.style.color = "black";
+        }, 500);
+    }
+
+    function winSequence() {
+        statusText.innerText = "ACCESS GRANTED";
+        progressBar.style.width = '100%';
+        
+        // Show the secret code
+        resultMsg.innerHTML = `<div class="success-msg">КОД ДОСТУПА:<br>4-1-2-3-1-1-2-7-8</div>`;
+    }
+</script>
+
+</body>
+</html>
